@@ -15,8 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-CPUlIvXG.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-B-n4J0Hu.css">
+  <script type="module" crossorigin src="./assets/index-C2dq5z3o.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Ch_IyoUC.css">
 </head>
 <body>
   <div id="app">
@@ -32,6 +32,8 @@
         <button id="btn-audio" class="btn btn-secondary" title="サウンド切替">🔊 サウンド: ON</button>
         <button id="btn-scores" class="btn btn-secondary" title="ハイスコア">🏆 記録</button>
         <button id="btn-debug" class="btn btn-secondary" title="デバッグモード切替">🐞 デバッグ</button>
+        <button id="btn-save" class="btn btn-secondary" title="町にいる時だけセーブできる">💾 セーブ</button>
+        <button id="btn-load" class="btn btn-secondary" title="セーブした町から再開">📂 ロード</button>
         <button id="btn-restart" class="btn btn-secondary">🔄 最初から</button>
         <button id="btn-help" class="btn btn-icon" title="操作方法">❓</button>
       </div>
@@ -83,6 +85,10 @@
             <span class="box-label">DEFENSE</span>
             <span id="stat-def" class="box-value">2</span>
           </div>
+          <div class="stat-box">
+            <span class="box-label">GOLD</span>
+            <span id="stat-gold" class="box-value">0 G</span>
+          </div>
         </div>
 
         <div class="equipment-panel">
@@ -104,7 +110,7 @@
             <span class="key-tag">Space / .</span><span class="key-desc">足元 / 階段</span>
             <span class="key-tag">I</span><span class="key-desc">インベントリ</span>
             <span class="key-tag">G</span><span class="key-desc">拾う</span>
-            <span class="key-tag">F1~F4</span><span class="key-desc">デバッグキー</span>
+            <span class="key-tag">F1~F5</span><span class="key-desc">デバッグキー</span>
           </div>
         </div>
       </aside>
@@ -186,6 +192,27 @@
       </div>
     </div>
 
+    <!-- Modal: Shop（町の道具屋） -->
+    <div id="shop-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card card">
+        <div class="modal-header">
+          <h2>🏪 道具屋</h2>
+          <span id="shop-gold" class="box-value">所持金: 0 G</span>
+          <button id="shop-close-btn" class="btn-icon">✖</button>
+        </div>
+        <div class="modal-body help-body">
+          <h3>買う</h3>
+          <ul id="shop-buy-list" class="inventory-list"></ul>
+          <h3>売る（買値の半額）</h3>
+          <ul id="shop-sell-list" class="inventory-list"></ul>
+        </div>
+        <div class="modal-footer">
+          <p class="hint-text">品揃えは到達した階が深いほど増える | [Esc] 閉じる</p>
+        </div>
+      </div>
+    </div>
+
     <!-- Modal: High Scores -->
     <div id="scores-modal" class="modal hidden">
       <div class="modal-backdrop"></div>
@@ -217,6 +244,7 @@
             <button id="dbg-btn-god" class="btn btn-secondary">🛡️ [F2] ゴッドモード (無敵)</button>
             <button id="dbg-btn-levelup" class="btn btn-secondary">⚡ [F3] 即時レベルアップ</button>
             <button id="dbg-btn-spawn" class="btn btn-secondary">🎁 [F4] ランダムアイテム生成</button>
+            <button id="dbg-btn-nextfloor" class="btn btn-secondary">⏬ [F5] 次の階へワープ</button>
           </div>
           <hr style="border-color: var(--border-color); margin: 0.5rem 0;">
           <h3>⌨️ デバッグキーショートカット</h3>
@@ -225,6 +253,7 @@
             <li><strong>F2</strong>: ゴッドモード切り替え (無敵・高火力)</li>
             <li><strong>F3</strong>: レベルアップ (+1 Level)</li>
             <li><strong>F4</strong>: プレイヤー足元にアイテムドロップ</li>
+            <li><strong>F5</strong>: 次の階へワープ</li>
           </ul>
         </div>
       </div>
@@ -248,7 +277,14 @@
             <li><strong>パス (足踏み)</strong>: [Z] キー / [Wait]</li>
           </ul>
           <h3>⚔️ ゲームの目的</h3>
-          <p>ダンジョンを探索してアイテムや装備を集め、敵を倒してレベルアップしながら深層(B5F)を目指し、最深層の魔王 Demon Lord を倒せ！</p>
+          <p>ダンジョンを探索してアイテムや装備を集め、敵を倒してレベルアップしながら深層(B10F)を目指し、最深層の魔王 Demon Lord を倒せ！ B5F では中ボスのミノタウロスが下り階段を守っている。</p>
+          <h3>🏰 地上の町</h3>
+          <ul>
+            <li><strong>🏪 道具屋 ($)</strong>: 入口で [Space]。敵を倒して得たお金で装備や道具を売り買いできる</li>
+            <li><strong>🏨 宿屋 (&amp;)</strong>: 入口で [Space]。お金を払うとHP全回復・毒も治る</li>
+            <li><strong>帰還の巻物</strong>: 地下から町へ戻れる。町の階段からは到達した最深階へ直行できる</li>
+            <li><strong>💾 セーブ / 📂 ロード</strong>: セーブは町にいる時だけできる。ロードすると保存した町から再開する（地下の階は保存されない）</li>
+          </ul>
         </div>
       </div>
     </div>
