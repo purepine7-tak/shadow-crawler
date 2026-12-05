@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shadow Crawler - Rogue Like Game</title>
+  <meta name="description" content="A modern browser-based turn-based roguelike dungeon crawler game.">
+  <meta name="theme-color" content="#0f172a">
+  <!-- GitHub Pages のサブパス配下でも動くよう相対パスで指定 -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="./assets/index-CPUlIvXG.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B-n4J0Hu.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header / Navbar -->
+    <header class="app-header">
+      <div class="logo">
+        <span class="logo-icon">⚔️</span>
+        <h1>SHADOW CRAWLER</h1>
+        <span class="version-badge">v1.0.0</span>
+      </div>
+      <div class="header-controls">
+        <button id="btn-graphics" class="btn btn-secondary" title="グラフィック表示切替">🎨 モード: ASCII</button>
+        <button id="btn-audio" class="btn btn-secondary" title="サウンド切替">🔊 サウンド: ON</button>
+        <button id="btn-scores" class="btn btn-secondary" title="ハイスコア">🏆 記録</button>
+        <button id="btn-debug" class="btn btn-secondary" title="デバッグモード切替">🐞 デバッグ</button>
+        <button id="btn-restart" class="btn btn-secondary">🔄 最初から</button>
+        <button id="btn-help" class="btn btn-icon" title="操作方法">❓</button>
+      </div>
+    </header>
+
+    <!-- Main Game Workspace -->
+    <main class="game-container">
+      <!-- Left Panel: Character Status & Mini Stats -->
+      <aside class="sidebar left-sidebar card">
+        <div class="sidebar-header-row">
+          <h2 class="sidebar-title">ステータス</h2>
+          <span id="status-poison" class="status-badge poison hidden">🧪 毒</span>
+        </div>
+        
+        <div class="stat-group">
+          <div class="stat-label">
+            <span>HP</span>
+            <span id="hp-value">100 / 100</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div id="hp-bar" class="progress-bar-fill hp-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <div class="stat-group">
+          <div class="stat-label">
+            <span>EXP</span>
+            <span id="exp-value">0 / 50</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div id="exp-bar" class="progress-bar-fill exp-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="box-label">LEVEL</span>
+            <span id="stat-level" class="box-valueHighlight">1</span>
+          </div>
+          <div class="stat-box">
+            <span class="box-label">FLOOR</span>
+            <span id="stat-floor" class="box-value">B1F</span>
+          </div>
+          <div class="stat-box">
+            <span class="box-label">ATTACK</span>
+            <span id="stat-atk" class="box-value">10</span>
+          </div>
+          <div class="stat-box">
+            <span class="box-label">DEFENSE</span>
+            <span id="stat-def" class="box-value">2</span>
+          </div>
+        </div>
+
+        <div class="equipment-panel">
+          <h3 class="panel-subtitle">現在の装備</h3>
+          <div class="equip-slot">
+            <span class="slot-type">武器:</span>
+            <span id="equip-weapon" class="slot-name">なし</span>
+          </div>
+          <div class="equip-slot">
+            <span class="slot-type">防具:</span>
+            <span id="equip-armor" class="slot-name">なし</span>
+          </div>
+        </div>
+
+        <div class="quick-controls">
+          <h3 class="panel-subtitle">クイック操作</h3>
+          <div class="controls-grid">
+            <span class="key-tag">WASD / 矢印</span><span class="key-desc">移動・攻撃</span>
+            <span class="key-tag">Space / .</span><span class="key-desc">足元 / 階段</span>
+            <span class="key-tag">I</span><span class="key-desc">インベントリ</span>
+            <span class="key-tag">G</span><span class="key-desc">拾う</span>
+            <span class="key-tag">F1~F4</span><span class="key-desc">デバッグキー</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center: Main Canvas Display -->
+      <section class="canvas-wrapper card">
+        <div class="canvas-header">
+          <span id="dungeon-title" class="dungeon-title-text">深遠なる地下迷宮 - B1F</span>
+          <!-- 狭い画面用の HP 表示（ステータス欄が画面外になるため） -->
+          <div class="hud-hp" aria-label="HP">
+            <span class="hud-hp-label">HP</span>
+            <div class="progress-bar-bg hud-hp-bar-bg">
+              <div id="hud-hp-bar" class="progress-bar-fill hp-fill" style="width: 100%;"></div>
+            </div>
+            <span id="hud-hp-value" class="hud-hp-value">100/100</span>
+          </div>
+          <span id="turn-counter" class="turn-text">Turn: 1</span>
+        </div>
+        <div class="canvas-viewport">
+          <canvas id="game-canvas" width="800" height="480"></canvas>
+          <div id="game-overlay" class="game-overlay hidden">
+            <div class="overlay-content">
+              <h2 id="overlay-title">GAME OVER</h2>
+              <p id="overlay-msg">あなたは力尽きた...</p>
+              <div class="overlay-actions" style="display: flex; gap: 0.5rem; justify-content: center; margin-top: 1rem;">
+                <button id="overlay-btn-replay" class="btn btn-secondary btn-large">▶️ リプレイ再生</button>
+                <button id="overlay-btn-restart" class="btn btn-primary btn-large">もう一度挑戦</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Touch Controls (タッチ端末のみ表示。data-key は KEYS の値をそのまま渡す) -->
+        <div class="touch-controls" aria-label="タッチ操作">
+          <div class="dpad">
+            <button class="touch-btn" data-key="7" aria-label="左上">↖</button>
+            <button class="touch-btn" data-key="8" aria-label="上">↑</button>
+            <button class="touch-btn" data-key="9" aria-label="右上">↗</button>
+            <button class="touch-btn" data-key="4" aria-label="左">←</button>
+            <button class="touch-btn" data-key="5" aria-label="足踏み">・</button>
+            <button class="touch-btn" data-key="6" aria-label="右">→</button>
+            <button class="touch-btn" data-key="1" aria-label="左下">↙</button>
+            <button class="touch-btn" data-key="2" aria-label="下">↓</button>
+            <button class="touch-btn" data-key="3" aria-label="右下">↘</button>
+          </div>
+          <div class="touch-actions">
+            <button class="touch-btn" data-key="." aria-label="調べる・階段">🔍 調べる</button>
+            <button class="touch-btn" data-key="g" aria-label="拾う">✋ 拾う</button>
+            <button class="touch-btn" data-key="i" aria-label="持ち物">🎒 持ち物</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Message Log & Inventory -->
+      <aside class="sidebar right-sidebar card">
+        <h2 class="sidebar-title">冒険の記録</h2>
+        <div id="message-log" class="message-log-container">
+          <!-- Dynamically populated log entries -->
+        </div>
+      </aside>
+    </main>
+
+    <!-- Modal: Inventory -->
+    <div id="inventory-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card card">
+        <div class="modal-header">
+          <h2>所持品 (インベントリ)</h2>
+          <button id="modal-close-btn" class="btn-icon">✖</button>
+        </div>
+        <div class="modal-body">
+          <ul id="inventory-list" class="inventory-list">
+            <!-- Items injected dynamically -->
+          </ul>
+        </div>
+        <div class="modal-footer">
+          <p class="hint-text">キー: [E] 装備 / 使用 | [D] 捨てる | [Esc] 閉じる</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: High Scores -->
+    <div id="scores-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card card">
+        <div class="modal-header">
+          <h2>🏆 殿堂入り・ハイスコア記録</h2>
+          <button id="scores-close-btn" class="btn-icon">✖</button>
+        </div>
+        <div class="modal-body">
+          <ul id="scores-list" class="scores-list">
+            <!-- High scores injected dynamically -->
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Debug Panel -->
+    <div id="debug-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card card">
+        <div class="modal-header">
+          <h2>🐞 デバッグ機能・コンソール</h2>
+          <button id="debug-close-btn" class="btn-icon">✖</button>
+        </div>
+        <div class="modal-body help-body">
+          <p>開発者・テスト用のデバッグショートカットとコマンド操作です。</p>
+          <div class="debug-actions-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.5rem;">
+            <button id="dbg-btn-reveal" class="btn btn-secondary">🗺️ [F1] 全マップ表示 (Fog Off)</button>
+            <button id="dbg-btn-god" class="btn btn-secondary">🛡️ [F2] ゴッドモード (無敵)</button>
+            <button id="dbg-btn-levelup" class="btn btn-secondary">⚡ [F3] 即時レベルアップ</button>
+            <button id="dbg-btn-spawn" class="btn btn-secondary">🎁 [F4] ランダムアイテム生成</button>
+          </div>
+          <hr style="border-color: var(--border-color); margin: 0.5rem 0;">
+          <h3>⌨️ デバッグキーショートカット</h3>
+          <ul>
+            <li><strong>F1</strong>: 全マップ可視化・全開 (Reveal Map)</li>
+            <li><strong>F2</strong>: ゴッドモード切り替え (無敵・高火力)</li>
+            <li><strong>F3</strong>: レベルアップ (+1 Level)</li>
+            <li><strong>F4</strong>: プレイヤー足元にアイテムドロップ</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Help Controls -->
+    <div id="help-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card card">
+        <div class="modal-header">
+          <h2>操作方法とルール</h2>
+          <button id="help-close-btn" class="btn-icon">✖</button>
+        </div>
+        <div class="modal-body help-body">
+          <h3>🎮 基本操作</h3>
+          <ul>
+            <li><strong>移動 / 攻撃</strong>: 矢印キー / WASD (敵の方向に移動すると通常攻撃)</li>
+            <li><strong>足元を調べる / 階段</strong>: スペースキー / テンキー5 / [.] (階段の上で押すと次の階へ)</li>
+            <li><strong>アイテムを拾う</strong>: [G] キー</li>
+            <li><strong>インベントリ</strong>: [I] キー (回復薬の使用や武器の装備)</li>
+            <li><strong>パス (足踏み)</strong>: [Z] キー / [Wait]</li>
+          </ul>
+          <h3>⚔️ ゲームの目的</h3>
+          <p>ダンジョンを探索してアイテムや装備を集め、敵を倒してレベルアップしながら深層(B5F)を目指し、最深層の魔王 Demon Lord を倒せ！</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
