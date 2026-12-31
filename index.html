@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-C2dq5z3o.js"></script>
+  <script type="module" crossorigin src="./assets/index-CZ6xOK2v.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-Ch_IyoUC.css">
 </head>
 <body>
@@ -100,6 +100,10 @@
           <div class="equip-slot">
             <span class="slot-type">防具:</span>
             <span id="equip-armor" class="slot-name">なし</span>
+          </div>
+          <div class="equip-slot">
+            <span class="slot-type">盾:</span>
+            <span id="equip-shield" class="slot-name">なし</span>
           </div>
         </div>
 
@@ -213,6 +217,23 @@
       </div>
     </div>
 
+    <!-- Modal: Floor Select（町の階段で行き先の階を選ぶ） -->
+    <div id="floor-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card card">
+        <div class="modal-header">
+          <h2>⛩️ どの階へ降りる？</h2>
+          <button id="floor-close-btn" class="btn-icon">✖</button>
+        </div>
+        <div class="modal-body">
+          <div id="floor-list" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;"></div>
+        </div>
+        <div class="modal-footer">
+          <p class="hint-text">数字キーでも選べる | 浅い階から降り直すと装備を集めやすい | [Esc] 閉じる</p>
+        </div>
+      </div>
+    </div>
+
     <!-- Modal: High Scores -->
     <div id="scores-modal" class="modal hidden">
       <div class="modal-backdrop"></div>
@@ -282,7 +303,8 @@
           <ul>
             <li><strong>🏪 道具屋 ($)</strong>: 入口で [Space]。敵を倒して得たお金で装備や道具を売り買いできる</li>
             <li><strong>🏨 宿屋 (&amp;)</strong>: 入口で [Space]。お金を払うとHP全回復・毒も治る</li>
-            <li><strong>帰還の巻物</strong>: 地下から町へ戻れる。町の階段からは到達した最深階へ直行できる</li>
+            <li><strong>帰還の巻物</strong>: 地下から町へ戻れる。町の階段からは、到達済みの好きな階を選んで降りられる</li>
+            <li><strong>🛡️ 盾</strong>: 防具とは別に装備でき、敵の遠距離攻撃を一定の確率で防ぐ</li>
             <li><strong>💾 セーブ / 📂 ロード</strong>: セーブは町にいる時だけできる。ロードすると保存した町から再開する（地下の階は保存されない）</li>
           </ul>
         </div>
